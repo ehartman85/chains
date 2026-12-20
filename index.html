@@ -3,126 +3,1083 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>chains.idox.studio — Multi-Chain DAO Station</title>
+  <title>IDOX DAO Station — chains.idox.studio</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>chains.idox.studio</h1>
-      <span id="chainBadge" class="badge">Loading…</span>
+  <!-- TOP MARQUEE TICKER -->
+  <div class="marquee-bar" aria-label="Live Ecosystem Ticker">
+    <div id="marqueeTrack" class="marquee-track">
+      <div class="marquee-group">
+        <span class="ticker-pill feed-pill"><span class="dot dot-teal"></span>Loading live Gno + AtomOne feeds…</span>
+      </div>
     </div>
-    <div class="controls">
-      <select id="chainSelect"></select>
-      <button id="connectBtn" class="primary">Connect Wallet</button>
+  </div>
+
+  <!-- HEADER WITH SRI YANTRA LOGO -->
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="./">
+        <!-- Geometric Sri Yantra SVG -->
+        <svg class="yantra-logo" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Sri Yantra Logo">
+          <circle cx="100" cy="100" r="96" fill="var(--surface)" stroke="var(--border)" stroke-width="2.5"/>
+          <circle cx="100" cy="100" r="90" stroke="currentColor" stroke-width="2.2"/>
+          <g stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <!-- 4 Upward Triangles -->
+            <polygon points="100.0,10.0 13.2,123.8 186.8,123.8"/>
+            <polygon points="100.0,32.0 37.0,146.8 163.0,146.8"/>
+            <polygon points="100.0,54.5 59.4,168.4 140.6,168.4"/>
+            <polygon points="100.0,76.2 76.6,114.0 123.4,114.0"/>
+            <!-- 5 Downward Triangles -->
+            <polygon points="100.0,190.0 13.2,76.2 186.8,76.2"/>
+            <polygon points="100.0,168.4 59.3,32.0 140.7,32.0"/>
+            <polygon points="100.0,146.8 34.2,54.5 165.8,54.5"/>
+            <polygon points="100.0,123.8 69.4,87.8 130.6,87.8"/>
+            <polygon points="100.0,114.0 86.6,97.8 113.4,97.8"/>
+          </g>
+          <!-- Center Bindu -->
+          <circle cx="100" cy="103" r="3.2" fill="#b91c1c"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">IDOX DAO Station</span>
+          <span class="brand-sub">chains.idox.studio</span>
+        </div>
+      </a>
+
+      <div class="controls">
+        <a class="header-link" href="https://tracker.idox.studio" target="_blank" rel="noopener">Tracker ↗</a>
+        <select id="chainSelect" aria-label="Select Network"></select>
+        <button id="themeToggle">Dark Mode</button>
+        <button id="connectBtn">Connect Keplr / Leap</button>
+      </div>
     </div>
   </header>
+
   <main>
-    <div id="directVoteNotice" class="banner" style="display:none;">
-      <div><strong>Direct Staker Voting:</strong> AtomOne validators cannot vote with delegators' stake.</div>
-      <span class="mono">SIGN_MODE_DIRECT / AMINO</span>
-    </div>
-    <div id="feeWarningBanner" class="banner warn" style="display:none;">
-      <div id="feeWarningText"></div>
-      <button id="stageMintPhotonBtn" class="primary">Stage MsgMintPhoton (1 ATONE)</button>
-    </div>
-    <section class="grid-3">
-      <div class="card"><h2>Account</h2><div id="acctAddr" class="stat-value" style="font-size:.9rem;word-break:break-all;">Not connected</div><div id="acctMeta" class="muted">Zero-key MCP staging ready</div></div>
-      <div class="card"><h2>Voting Power</h2><div id="votingPower" class="stat-value">—</div><div id="balancesText" class="muted">Connect wallet</div></div>
-      <div class="card"><h2>Network / Photon</h2><div id="networkStat" class="stat-value">—</div><div id="endpointText" class="muted mono">…</div></div>
-    </section>
-    <section class="card">
-      <div class="proposal-top" style="margin-bottom:.75rem;"><h2 style="margin:0;">Governance Proposals</h2><button id="refreshBtn">Refresh</button></div>
-      <div id="proposalList" class="proposal-list"><div class="muted">Loading…</div></div>
-    </section>
-    <section class="card">
-      <div class="proposal-top" style="margin-bottom:.5rem;">
-        <h2 style="margin:0;">Guardrail Pre-Flight &amp; idox-mcp Stager</h2>
-        <div class="controls"><button id="copyTxBtn" disabled>Copy JSON</button><button id="downloadTxBtn" disabled>Download .json</button></div>
+    <!-- PAGE HEAD & DAO SWITCHER -->
+    <section class="page-head">
+      <div>
+        <div class="controls" style="margin-bottom:0.15rem;">
+          <h1 id="daoNameHeading" class="page-title">AtomOne Community DAO</h1>
+          <span id="daoStatusPill" class="pill ok">Active</span>
+        </div>
+        <p id="daoMetaText" class="page-sub">Manage treasury pools, spending safety rules, Soulbound encrypted rooms, and co-sign queues.</p>
       </div>
-      <ul id="guardChecks" class="check-list"></ul>
-      <pre id="stagedOutput">// Click any Vote button to generate a verified unsigned transaction envelope.</pre>
+      <div class="controls">
+        <select id="daoSelect" aria-label="Switch DAO"></select>
+        <button id="newDaoBtn" class="sage">+ New DAO</button>
+      </div>
+    </section>
+
+    <div id="pausedBanner" class="notice paused" style="display:none;">
+      <strong>Emergency Pause is ON:</strong> All outgoing treasury payouts for this DAO are frozen until resumed in <em>Spending Safety Rules</em>.
+    </div>
+
+    <!-- PILL TABS (SYNCED TO SCREENSHOT) -->
+    <nav class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-tab="overview">Overview &amp; Treasury</button>
+      <button class="nav-tab" data-tab="pools">Pools &amp; Private Chat</button>
+      <button class="nav-tab" data-tab="payout">Create Payout / Action</button>
+      <button class="nav-tab" data-tab="guard">Spending Safety Rules</button>
+      <button class="nav-tab" data-tab="members">Members &amp; Voting</button>
+      <button class="nav-tab" data-tab="queue">Co-Sign Queue <span id="queueCount"></span></button>
+    </nav>
+
+    <!-- WARM AMBER INLINE MINT PHOTON CALLOUT (SYNCED TO SCREENSHOT) -->
+    <div id="photonInlineBanner" class="photon-callout" style="display:none;">
+      <div>
+        <strong>Need PHOTON for AtomOne DAO &amp; voting gas?</strong>
+        <span class="muted">Transactions pay fees in <span class="mono">uphoton</span>.</span>
+      </div>
+      <button id="openPhotonInlineBtn" class="amber">🔥 Mint PHOTON →</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW & TREASURY -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-label">Treasury Balance</div>
+          <div id="treasuryMainBal" class="stat-value">—</div>
+          <div id="treasuryFeeBal" class="muted">Enter a DAO treasury address to load live balances</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Spending Firewall</div>
+          <div id="guardSummaryStat" class="stat-value">Active</div>
+          <div id="guardSummarySub" class="muted">Single payout &amp; rolling budget caps enforced</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Treasury Pools &amp; Signers</div>
+          <div id="memberSummaryStat" class="stat-value">—</div>
+          <div id="memberSummarySub" class="muted">Active pools &amp; approval rules</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>DAO Treasury Address</h2>
+          <p class="muted" style="margin:0;">Paste your DAO's multisig or group address on <strong id="chainNameInline">AtomOne</strong> to inspect live balances and draft payouts.</p>
+          <div class="form-grid">
+            <div>
+              <label for="daoAddrInput">Treasury Address</label>
+              <input id="daoAddrInput" placeholder="atone1..." />
+            </div>
+            <div class="controls">
+              <button id="saveAddrBtn" class="primary">Save &amp; Check Balance</button>
+              <span id="addrStatus" class="muted"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Quick DAO Tools</h2>
+          <p class="muted" style="margin:0;">Jump straight into everyday treasury operations or open a Soulbound-gated pool room.</p>
+          <div class="controls">
+            <button id="quickPayoutBtn" class="primary">Draft a Payout</button>
+            <button id="quickPoolsBtn" class="sage">Open Pools &amp; Private Chat</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TREASURY POOLS & SOULBOUND ENCRYPTED CHAT -->
+    <section id="tab-pools" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h2>Treasury Pools</h2>
+              <p class="muted" style="margin:0.15rem 0 0;">Organize funds into dedicated pools. Each pool has its own Soulbound Pass that unlocks its encrypted chat room.</p>
+            </div>
+            <button id="newPoolBtn" class="primary small">+ New Pool</button>
+          </div>
+          <div id="poolList" class="list"></div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h2 id="chatRoomTitle">Encrypted Pool Chat</h2>
+              <div id="chatGateMeta" class="muted">Select a pool to check your Soulbound Pass.</div>
+            </div>
+            <div class="controls">
+              <span id="nostrStatusPill" class="pill ok" style="display:none;">Nostr: Connecting…</span>
+              <span id="chatLockPill" class="pill warn">Locked</span>
+            </div>
+          </div>
+
+          <div id="chatLockPanel" class="form-grid" style="background:var(--sage-tint); padding:1rem; border-radius:12px; border:1px solid var(--sage-border);">
+            <div class="muted">
+              <strong>Soulbound Access Required:</strong> Only verified members holding the <strong id="requiredBadgeLabel">Soulbound Pass</strong> for this pool can decrypt and sync messages across devices via free Nostr relays.
+            </div>
+            <div>
+              <label for="soulboundProofInput">Your Wallet or Soulbound Pass ID</label>
+              <input id="soulboundProofInput" placeholder="Connect wallet or enter your member address / pass ID" />
+            </div>
+            <div>
+              <label for="roomPassphraseInput">Shared Room Encryption Key</label>
+              <input id="roomPassphraseInput" type="password" placeholder="Never sent to relays — AES-256-GCM in your browser" />
+            </div>
+            <button id="unlockChatBtn" class="primary">Verify Soulbound Pass &amp; Unlock Room</button>
+            <div id="unlockError" class="muted" style="color:var(--clay);"></div>
+          </div>
+
+          <div id="chatUnlockedPanel" style="display:none; gap:0.75rem;">
+            <div class="row-between">
+              <span class="muted">End-to-end encrypted (AES-256-GCM) · Free Nostr relay sync</span>
+              <div class="controls">
+                <button id="toggleCipherBtn" class="small">Show Ciphertext</button>
+                <button id="lockChatBtn" class="small">Lock Room</button>
+              </div>
+            </div>
+            <div id="chatMessages" class="chat-box"></div>
+            <div class="controls">
+              <input id="chatInput" placeholder="Write an encrypted message to pool members…" style="flex:1;" />
+              <button id="sendChatBtn" class="primary">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CREATE PAYOUT / ACTION -->
+    <section id="tab-payout" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Draft a DAO Action</h2>
+          <p class="muted" style="margin:0;">Every action is checked against your DAO's Spending Safety Rules before it goes to the Co-Sign Queue.</p>
+          <div class="form-grid">
+            <div>
+              <label for="actionType">What do you want the DAO to do?</label>
+              <select id="actionType">
+                <option value="payout">Send a Treasury Payout</option>
+                <option value="vote">Cast a Network Governance Vote</option>
+                <option value="coredao_extend">AtomOne Steering DAO: Extend Proposal Voting</option>
+                <option value="coredao_halt">AtomOne Oversight DAO: Pause / Halt a Proposal</option>
+              </select>
+            </div>
+
+            <div id="payoutFields" class="form-grid">
+              <div>
+                <label for="payoutPoolSelect">Funding Pool</label>
+                <select id="payoutPoolSelect"></select>
+              </div>
+              <div>
+                <label for="payoutRecipient">Recipient Address</label>
+                <input id="payoutRecipient" placeholder="atone1..." />
+              </div>
+              <div>
+                <label for="payoutAmount">Amount (<span id="payoutTokenSym">ATONE</span>)</label>
+                <input id="payoutAmount" type="number" min="0" step="0.01" placeholder="e.g. 250" />
+              </div>
+            </div>
+
+            <div id="govVoteFields" class="form-grid" style="display:none;">
+              <div>
+                <label for="govPropId">Proposal Number</label>
+                <input id="govPropId" type="number" min="1" placeholder="e.g. 12" />
+              </div>
+              <div id="govChoiceWrap">
+                <label for="govChoice">DAO's Choice</label>
+                <select id="govChoice">
+                  <option value="YES">Vote Yes</option>
+                  <option value="NO">Vote No</option>
+                  <option value="ABSTAIN">Abstain</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="actionNote">Plain-English Reason (Memo)</label>
+              <input id="actionNote" placeholder="e.g. Q1 contributor grant milestone 1" />
+            </div>
+
+            <button id="stageActionBtn" class="primary">Check Safety Rules &amp; Add to Co-Sign Queue</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live Safety Check</h2>
+          <p class="muted" style="margin:0;">Mirrors your <code>p/edwin/guard</code> firewall rules in real time as you type.</p>
+          <ul id="liveCheckList" class="check-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SPENDING SAFETY RULES -->
+    <section id="tab-guard" class="tab-panel">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2>Treasury Spending Safety Rules</h2>
+            <p class="muted" style="margin:0.2rem 0 0;">Set clear guardrails so no single payout or rushed proposal can drain your DAO's treasury.</p>
+          </div>
+          <button id="togglePauseBtn" class="danger">Pause All Payouts</button>
+        </div>
+
+        <div class="grid-3" style="margin-top:0.5rem;">
+          <div>
+            <label for="ruleMaxSingle">Max Single Payout (<span class="token-sym">ATONE</span>)</label>
+            <input id="ruleMaxSingle" type="number" min="0" step="1" />
+          </div>
+          <div>
+            <label for="ruleWindowCap">Rolling Budget Cap (<span class="token-sym">ATONE</span>)</label>
+            <input id="ruleWindowCap" type="number" min="0" step="1" />
+          </div>
+          <div>
+            <label for="ruleCooldown">Cooldown Wait (Blocks)</label>
+            <input id="ruleCooldown" type="number" min="0" step="1" />
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="saveGuardBtn" class="primary">Save Safety Rules</button>
+          <span id="guardSavedMsg" class="muted"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: MEMBERS & VOTING -->
+    <section id="tab-members" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Voting &amp; Approval Rules</h2>
+          <div class="form-grid">
+            <div>
+              <label for="voterGateType">Who Can Vote / Approve?</label>
+              <select id="voterGateType">
+                <option value="multisig">Council / Multisig Signers</option>
+                <option value="credential">Verified Soulbound Pass Holders (IDOX Gate)</option>
+                <option value="stakers">Direct Token Stakers</option>
+              </select>
+            </div>
+            <div>
+              <label for="approvalThreshold">Approvals Needed to Pass</label>
+              <input id="approvalThreshold" type="number" min="1" value="2" />
+            </div>
+            <button id="saveVotingRulesBtn" class="primary">Save Voting Rules</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Member Roster &amp; Soulbound Passes</h2>
+          <div class="controls">
+            <input id="newMemberName" placeholder="Name / Role (e.g. Treasurer)" style="flex:1;" />
+            <input id="newMemberAddr" placeholder="Wallet address" style="flex:2;" />
+            <button id="addMemberBtn" class="primary">Add</button>
+          </div>
+          <div id="memberList" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: CO-SIGN QUEUE -->
+    <section id="tab-queue" class="tab-panel">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2>Co-Sign &amp; Handoff Queue</h2>
+            <p class="muted" style="margin:0.2rem 0 0;">Drafted DAO actions ready for council co-signing or zero-key offline handoff.</p>
+          </div>
+          <button id="clearQueueBtn">Clear Queue</button>
+        </div>
+        <div id="queueList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- BELOW THE CONSOLE: ATONE SDK MULTI-CHAIN EXPLAINER -->
+    <section class="sdk-section" aria-labelledby="sdkHeading">
+      <div class="sdk-header">
+        <span class="pill ok" style="margin-bottom:0.45rem;">Universal ATONE SDK Support</span>
+        <h2 id="sdkHeading">Use This DAO Station on Any Chain Deploying on the ATONE SDK</h2>
+        <p>
+          Whether a community launches a new shard or migrates an existing Cosmos chain onto the AtomOne (ATONE SDK) stack,
+          <strong>chains.idox.studio</strong> works out of the box—no custom frontend rebuild or paid backend required.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-label">1. Plug-In Chain Registry</div>
+          <h3>Add Your Chain in Minutes</h3>
+          <p class="muted" style="margin:0;">
+            Every chain is defined in a single <code>chains.json</code> entry with its address prefix, public endpoints, and staking/fee tokens.
+            Drop your chain in and it immediately appears in the network switcher above.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-label">2. Smart Feature Detection</div>
+          <h3>Adapts to Your Chain's Modules</h3>
+          <p class="muted" style="margin:0;">
+            Chains using AtomOne's dual-token fee model automatically show the <strong>Mint PHOTON</strong> banner and bubble.
+            Chains with Core DAOs unlock Steering &amp; Oversight actions, while every ATONE SDK chain gets Treasury Pools, Safety Rules, and Co-Sign Queues.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-label">3. Shared Security &amp; Free Privacy</div>
+          <h3>Zero-Cost Encrypted Sync</h3>
+          <p class="muted" style="margin:0;">
+            Communities moving to AtomOne keep familiar protections: single-payout caps, emergency pause switches,
+            and Soulbound-gated pool chats encrypted in your browser and synced over free public Nostr relays.
+          </p>
+        </div>
+      </div>
+
+      <details class="card" style="padding:1rem 1.25rem;">
+        <summary style="cursor:pointer; font-weight:600;">Example: Adding a New ATONE SDK Chain to <code>chains.json</code></summary>
+        <pre style="margin-top:0.75rem;">{
+  "id": "my-atone-shard-1",
+  "name": "My ATONE Shard",
+  "driver": "atomone",
+  "bech32Prefix": "shard",
+  "rpc": ["https://rpc.my-shard.org"],
+  "rest": ["https://rest.my-shard.org"],
+  "tokens": {
+    "staking": { "denom": "ushard", "symbol": "SHARD", "decimals": 6 },
+    "fee": { "denom": "uphoton", "symbol": "PHOTON", "decimals": 6 },
+    "mintPhotonFeeDenom": "uatone"
+  }
+}</pre>
+      </details>
     </section>
   </main>
+
+  <!-- FLOATING MINT PHOTON BUBBLE -->
+  <div id="photonFabWrap" class="photon-fab-wrap">
+    <div id="photonPopover" class="photon-popover" role="dialog" aria-label="Mint PHOTON">
+      <div class="row-between">
+        <strong>🔥 Mint PHOTON for Gas</strong>
+        <button id="closePhotonBtn" class="small">Close</button>
+      </div>
+      <div class="muted" style="font-size:0.84rem;">
+        AtomOne uses <strong>PHOTON</strong> for transaction fees. Converting ATONE to PHOTON is one-way, so only swap what you need for gas.
+      </div>
+      <div class="list-item" style="padding:0.6rem 0.8rem;">
+        <span class="muted">Live Rate</span>
+        <strong id="photonRateVal">Loading…</strong>
+      </div>
+      <div>
+        <label for="photonAtoneInput">ATONE to Convert</label>
+        <input id="photonAtoneInput" type="number" min="0.01" step="0.1" value="1" />
+      </div>
+      <div class="preset-row">
+        <button data-preset="0.5">0.5 ATONE</button>
+        <button data-preset="1">1 ATONE</button>
+        <button data-preset="5">5 ATONE</button>
+      </div>
+      <div class="row-between" style="font-size:0.86rem;">
+        <span class="muted">Estimated Receive:</span>
+        <strong id="photonEstimateVal">— PHOTON</strong>
+      </div>
+      <button id="stagePhotonSwapBtn" class="amber">Prepare PHOTON Swap →</button>
+    </div>
+    <button id="photonFabBtn" class="photon-fab" title="Convert ATONE to PHOTON for network fees">
+      <span>🔥</span> <span>Mint PHOTON</span>
+    </button>
+  </div>
+
+  <footer>
+    <span>IDOX DAO Station · Modular DAO tooling for AtomOne &amp; any ATONE SDK chain</span>
+    <span>
+      <a href="https://idox.studio" target="_blank" rel="noopener">idox.studio</a> ·
+      <a href="https://tracker.idox.studio" target="_blank" rel="noopener">tracker.idox.studio</a> ·
+      <a href="https://github.com/ehartman85/idox-dao-station" target="_blank" rel="noopener">Gno.land DAO Station</a>
+    </span>
+  </footer>
+
   <script type="module">
-    import { loadRegistry, resolveInitialChainId, updateUrlChainParam, createAdapter } from './core/router.js';
+    import { loadRegistry, resolveInitialChainId, updateUrlChainParam, createAdapter, fetchWithFailover } from './core/router.js';
     import { evaluateGuardrails } from './core/guard.js';
     import { buildMcpEnvelope, downloadJson } from './core/mcp-bridge.js';
+    import { createPoolRelayClient, hashRoomTag } from './core/nostr-relay.js';
+    import { startMarqueeTicker } from './core/ticker.js';
 
-    const state = { registry: null, chain: null, adapter: null, account: null, lastEnvelope: null };
+    const STORAGE_KEY = 'idox-dao-workspaces-v2';
     const $ = (id) => document.getElementById(id);
+    const nostrClient = createPoolRelayClient();
 
-    function stageUnsignedTx(tx) {
+    const state = {
+      registry: null,
+      chain: null,
+      adapter: null,
+      wallet: null,
+      daos: [],
+      activeDaoId: null,
+      activePoolId: null,
+      photonRate: null,
+      unlockedPools: {},
+      showCiphertext: false
+    };
+
+    // Light / Dark Theme (Defaults to Light to match IDOX screenshot)
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('idox-theme', t);
+      $('themeToggle').textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+    applyTheme(localStorage.getItem('idox-theme') || 'light');
+    $('themeToggle').onclick = () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+
+    // Web Crypto AES-256-GCM Helpers
+    async function deriveRoomKey(passphrase, saltStr) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: enc.encode(saltStr), iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptText(key, plaintext) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plaintext));
+      return { iv: btoa(String.fromCharCode(...iv)), ct: btoa(String.fromCharCode(...new Uint8Array(ct))) };
+    }
+
+    async function decryptText(key, payload) {
+      const iv = Uint8Array.from(atob(payload.iv), (c) => c.charCodeAt(0));
+      const ct = Uint8Array.from(atob(payload.ct), (c) => c.charCodeAt(0));
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+      return new TextDecoder().decode(pt);
+    }
+
+    function defaultDaosForChain(chain) {
+      return [
+        {
+          id: `${chain.id}-community-dao`,
+          chainId: chain.id,
+          name: `${chain.name} Community DAO`,
+          address: '',
+          voterGate: 'credential',
+          threshold: 2,
+          guardrails: { paused: false, maxSinglePayout: 5000, windowSpendLimit: 20000, cooldownBlocks: 100 },
+          members: [
+            { name: 'Lead Steward', address: `${chain.bech32Prefix}1steward-demo` },
+            { name: 'Treasury Reviewer', address: `${chain.bech32Prefix}1reviewer-demo` }
+          ],
+          pools: [
+            { id: 'pool-grants', name: 'Contributor Grants Pool', allocation: 12000, soulboundBadge: 'IDOX Grants Steward Pass', messages: [] },
+            { id: 'pool-security', name: 'Security & Audit Reserve', allocation: 8000, soulboundBadge: 'IDOX Security Council Pass', messages: [] }
+          ],
+          queue: []
+        },
+        ...(chain.driver === 'atomone' ? [{
+          id: `${chain.id}-steering-dao`,
+          chainId: chain.id,
+          name: 'AtomOne Steering DAO Workspace',
+          address: '',
+          voterGate: 'multisig',
+          threshold: 3,
+          guardrails: { paused: false, maxSinglePayout: 10000, windowSpendLimit: 50000, cooldownBlocks: 100 },
+          members: [{ name: 'Steering Council', address: 'atone1council-demo' }],
+          pools: [
+            { id: 'pool-ops', name: 'Ecosystem Operations Pool', allocation: 25000, soulboundBadge: 'Steering Council Pass', messages: [] }
+          ],
+          queue: []
+        }] : [])
+      ];
+    }
+
+    function loadAllDaos() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
+    function saveAllDaos() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.daos)); }
+    function activeDao() { return state.daos.find((d) => d.id === state.activeDaoId); }
+    function activePool() { return activeDao()?.pools?.find((p) => p.id === state.activePoolId); }
+
+    function formatUnits(base, decimals = 6) {
+      return (Number(base || 0) / Math.pow(10, decimals)).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    function openTab(tabName) {
+      $('navTabs').querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+    }
+    $('navTabs').querySelectorAll('.nav-tab').forEach((b) => b.onclick = () => openTab(b.dataset.tab));
+
+    // Mint PHOTON Popover + Inline Banner
+    async function refreshPhotonRate() {
+      const showPhoton = state.chain.driver === 'atomone' || Boolean(state.chain.tokens?.mintPhotonFeeDenom);
+      $('photonFabWrap').style.display = showPhoton ? 'flex' : 'none';
+      $('photonInlineBanner').style.display = showPhoton ? 'flex' : 'none';
+      if (!showPhoton) return;
+
+      $('photonRateVal').textContent = 'Checking…';
+      try {
+        const stats = await state.adapter.getNetworkStats();
+        state.photonRate = stats.conversionRate ? Number(stats.conversionRate) : null;
+        $('photonRateVal').textContent = state.photonRate ? `1 ATONE ≈ ${state.photonRate.toFixed(4)} PHOTON` : 'Live rate unavailable';
+      } catch {
+        state.photonRate = null;
+        $('photonRateVal').textContent = 'Rate unavailable';
+      }
+      updatePhotonEstimate();
+    }
+
+    function updatePhotonEstimate() {
+      const amt = Number($('photonAtoneInput').value || 0);
+      $('photonEstimateVal').textContent = state.photonRate
+        ? `≈ ${(amt * state.photonRate).toFixed(3)} PHOTON`
+        : 'Calculated on-chain';
+    }
+
+    $('photonFabBtn').onclick = () => $('photonPopover').classList.toggle('open');
+    $('openPhotonInlineBtn').onclick = () => $('photonPopover').classList.add('open');
+    $('closePhotonBtn').onclick = () => $('photonPopover').classList.remove('open');
+    $('photonAtoneInput').oninput = updatePhotonEstimate;
+    document.querySelectorAll('[data-preset]').forEach((b) => {
+      b.onclick = () => { $('photonAtoneInput').value = b.dataset.preset; updatePhotonEstimate(); };
+    });
+
+    $('stagePhotonSwapBtn').onclick = () => {
+      const dao = activeDao();
+      const atoneAmt = Number($('photonAtoneInput').value || 0);
+      if (atoneAmt <= 0) return;
+      const tx = state.adapter.buildMintPhotonTx(String(Math.round(atoneAmt * 1e6)), dao.address || state.wallet?.address);
       const report = evaluateGuardrails(state.chain, { messages: tx.messages, signMode: tx.signMode });
-      state.lastEnvelope = buildMcpEnvelope(state.chain, tx, report);
-      $('guardChecks').innerHTML = report.checks.map((c) => `<li><span class="${c.pass ? 'pass' : 'fail'}">${c.pass ? '✔' : '✖'}</span> <strong>${c.label}:</strong> ${c.detail}</li>`).join('');
-      $('stagedOutput').textContent = JSON.stringify(state.lastEnvelope, null, 2);
-      $('copyTxBtn').disabled = false;
-      $('downloadTxBtn').disabled = false;
-    }
+      dao.queue.unshift({
+        title: `Mint PHOTON: Convert ${atoneAmt} ATONE → PHOTON`,
+        reason: 'Fund wallet or DAO treasury with PHOTON for network fees',
+        createdAt: new Date().toISOString(),
+        envelope: buildMcpEnvelope(state.chain, tx, report)
+      });
+      saveAllDaos();
+      $('photonPopover').classList.remove('open');
+      renderDao();
+      openTab('queue');
+    };
 
-    async function loadData() {
-      $('proposalList').innerHTML = '<div class="muted">Querying endpoints…</div>';
-      const [stats, props] = await Promise.allSettled([state.adapter.getNetworkStats(), state.adapter.getProposals(15)]);
-      if (stats.status === 'fulfilled') {
-        $('networkStat').textContent = stats.value.conversionRate ? `1 ATONE ≈ ${Number(stats.value.conversionRate).toFixed(4)} PHOTON` : state.adapter.name;
-        if (stats.value.endpoint) $('endpointText').textContent = stats.value.endpoint;
+    // Encrypted Chat + Nostr Sync
+    async function renderChatMessages() {
+      const pool = activePool();
+      const session = pool ? state.unlockedPools[pool.id] : null;
+      if (!session) return;
+
+      if (!pool.messages.length) {
+        $('chatMessages').innerHTML = '<div class="muted">No messages yet. Anything sent here is encrypted in your browser and synced via free Nostr relays.</div>';
+        return;
       }
-      if (props.status === 'fulfilled') {
-        if (props.value.endpoint) $('endpointText').textContent = props.value.endpoint;
-        $('proposalList').innerHTML = props.value.proposals.map((p) => `
-          <div class="proposal-item">
-            <div class="proposal-top"><strong>#${p.id} · ${p.title}</strong><span class="badge">${String(p.status).replace('PROPOSAL_STATUS_','')}</span></div>
-            <div class="muted">${(p.summary || '').slice(0, 200)}</div>
-            <div class="vote-bar">
-              <button data-v="YES" data-id="${p.id}">Stage YES</button>
-              <button data-v="NO" data-id="${p.id}">Stage NO</button>
-              <button data-v="ABSTAIN" data-id="${p.id}">Stage ABSTAIN</button>
+
+      const sorted = [...pool.messages].sort((a, b) => new Date(a.at) - new Date(b.at));
+      const rendered = [];
+      for (const m of sorted) {
+        let body = '';
+        if (state.showCiphertext) {
+          body = `<div class="mono muted">iv:${m.iv} · ct:${m.ct}</div>`;
+        } else {
+          try {
+            const plain = await decryptText(session.key, m);
+            body = `<div>${plain.replace(/</g, '&lt;')}</div>`;
+          } catch {
+            body = `<div class="muted" style="color:var(--clay);">🔒 Encrypted with a different room key.</div>`;
+          }
+        }
+        rendered.push(`
+          <div class="chat-msg">
+            <div class="chat-meta">
+              <strong>${m.sender}${m.viaNostr ? ' · Nostr' : ''}</strong>
+              <span>${new Date(m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
             </div>
-          </div>`).join('') || '<div class="muted">No proposals found.</div>';
-        $('proposalList').querySelectorAll('button[data-v]').forEach((b) => {
-          b.onclick = () => stageUnsignedTx(state.adapter.buildVoteTx(b.dataset.id, b.dataset.v, state.account?.address));
-        });
-      } else {
-        $('proposalList').innerHTML = `<div class="fail">${props.reason}</div>`;
+            ${body}
+          </div>
+        `);
+      }
+      $('chatMessages').innerHTML = rendered.join('');
+      $('chatMessages').scrollTop = $('chatMessages').scrollHeight;
+    }
+
+    function connectNostrForActivePool() {
+      const pool = activePool();
+      const session = pool ? state.unlockedPools[pool.id] : null;
+      if (!session) { $('nostrStatusPill').style.display = 'none'; return; }
+      $('nostrStatusPill').style.display = 'inline-block';
+      nostrClient.subscribe(
+        session.roomTag,
+        (incoming) => {
+          const exists = pool.messages.some((m) => (m.id && m.id === incoming.id) || (m.iv === incoming.iv && m.ct === incoming.ct));
+          if (!exists) { pool.messages.push(incoming); saveAllDaos(); renderChatMessages(); }
+        },
+        ({ connected, total }) => {
+          $('nostrStatusPill').textContent = connected > 0 ? `Nostr: ${connected}/${total} relays` : 'Local Only';
+          $('nostrStatusPill').className = `pill ${connected > 0 ? 'ok' : 'warn'}`;
+        }
+      );
+    }
+
+    function renderPoolsAndChat() {
+      const dao = activeDao();
+      if (!dao) return;
+      if (!dao.pools) dao.pools = [];
+      if (!dao.pools.some((p) => p.id === state.activePoolId)) state.activePoolId = dao.pools[0]?.id || null;
+      const sym = state.chain.tokens.staking.symbol;
+
+      $('poolList').innerHTML = dao.pools.map((p) => `
+        <div class="pool-card ${p.id === state.activePoolId ? 'selected' : ''}" data-pool-id="${p.id}">
+          <div class="row-between">
+            <strong>${p.name}</strong>
+            <span class="pill ok">${Number(p.allocation).toLocaleString()} ${sym}</span>
+          </div>
+          <div class="row-between">
+            <span class="muted">Pass: <strong>${p.soulboundBadge}</strong></span>
+            <span class="pill ${state.unlockedPools[p.id] ? 'ok' : 'warn'}">${state.unlockedPools[p.id] ? 'Chat Unlocked' : 'Encrypted'}</span>
+          </div>
+        </div>
+      `).join('') || '<div class="muted">No treasury pools yet. Click "+ New Pool" to create one.</div>';
+
+      $('poolList').querySelectorAll('[data-pool-id]').forEach((card) => {
+        card.onclick = () => { state.activePoolId = card.dataset.poolId; renderPoolsAndChat(); };
+      });
+
+      $('payoutPoolSelect').innerHTML = dao.pools.map((p) => `<option value="${p.id}">${p.name} (${Number(p.allocation).toLocaleString()} ${sym})</option>`).join('') || '<option value="">Main Treasury</option>';
+
+      const pool = activePool();
+      if (!pool) return;
+      $('chatRoomTitle').textContent = `${pool.name} — Private Room`;
+      $('chatGateMeta').textContent = `Requires: ${pool.soulboundBadge}`;
+      $('requiredBadgeLabel').textContent = pool.soulboundBadge;
+      if (state.wallet?.address && !$('soulboundProofInput').value) $('soulboundProofInput').value = state.wallet.address;
+
+      const unlocked = Boolean(state.unlockedPools[pool.id]);
+      $('chatLockPill').textContent = unlocked ? 'Unlocked · AES-256' : 'Locked';
+      $('chatLockPill').className = `pill ${unlocked ? 'ok' : 'warn'}`;
+      $('chatLockPanel').style.display = unlocked ? 'none' : 'grid';
+      $('chatUnlockedPanel').style.display = unlocked ? 'grid' : 'none';
+      if (unlocked) { connectNostrForActivePool(); renderChatMessages(); }
+      else { $('nostrStatusPill').style.display = 'none'; }
+    }
+
+    $('newPoolBtn').onclick = () => {
+      const dao = activeDao();
+      const name = prompt('Pool name (e.g. Community Events Pool):');
+      if (!name?.trim()) return;
+      const allocation = Number(prompt(`Target budget in ${state.chain.tokens.staking.symbol}:`, '5000') || 0);
+      const badge = prompt('Soulbound Pass name required for encrypted chat:', `${name.trim()} Member Pass`) || 'IDOX Member Pass';
+      const pool = { id: `pool-${Date.now()}`, name: name.trim(), allocation, soulboundBadge: badge.trim(), messages: [] };
+      dao.pools.push(pool);
+      state.activePoolId = pool.id;
+      saveAllDaos();
+      renderDao();
+    };
+
+    $('unlockChatBtn').onclick = async () => {
+      const dao = activeDao();
+      const pool = activePool();
+      const proof = $('soulboundProofInput').value.trim();
+      const pass = $('roomPassphraseInput').value;
+      $('unlockError').textContent = '';
+
+      if (!proof || !pass) { $('unlockError').textContent = 'Enter both your member address/pass ID and the shared room encryption key.'; return; }
+
+      const isRosterMember = dao.members.some((m) => m.address.toLowerCase() === proof.toLowerCase()) ||
+        (state.wallet && state.wallet.address.toLowerCase() === proof.toLowerCase()) ||
+        proof.toLowerCase().startsWith('idox-pass-');
+
+      if (!isRosterMember) {
+        $('unlockError').textContent = 'Not found on this DAO member roster. Add your address in "Members & Voting" or use an IDOX pass ID (idox-pass-...).';
+        return;
+      }
+
+      const key = await deriveRoomKey(pass, `${dao.id}:${pool.id}`);
+      const roomTag = await hashRoomTag(dao.id, pool.id);
+      const memberObj = dao.members.find((m) => m.address.toLowerCase() === proof.toLowerCase());
+      state.unlockedPools[pool.id] = { key, roomTag, verifier: memberObj ? memberObj.name : `${proof.slice(0, 10)}…` };
+      $('roomPassphraseInput').value = '';
+      renderPoolsAndChat();
+    };
+
+    $('sendChatBtn').onclick = async () => {
+      const pool = activePool();
+      const session = state.unlockedPools[pool?.id];
+      const text = $('chatInput').value.trim();
+      if (!session || !text) return;
+      const enc = await encryptText(session.key, text);
+      const pub = await nostrClient.publish(session.roomTag, { sender: session.verifier, iv: enc.iv, ct: enc.ct });
+      pool.messages.push({ id: pub.id || `local-${Date.now()}`, sender: session.verifier, at: new Date().toISOString(), iv: enc.iv, ct: enc.ct, viaNostr: Boolean(pub.ok) });
+      saveAllDaos();
+      $('chatInput').value = '';
+      renderChatMessages();
+    };
+
+    $('chatInput').onkeydown = (e) => { if (e.key === 'Enter') $('sendChatBtn').click(); };
+    $('toggleCipherBtn').onclick = () => {
+      state.showCiphertext = !state.showCiphertext;
+      $('toggleCipherBtn').textContent = state.showCiphertext ? 'Show Decrypted' : 'Show Ciphertext';
+      renderChatMessages();
+    };
+    $('lockChatBtn').onclick = () => { const pool = activePool(); if (pool) delete state.unlockedPools[pool.id]; renderPoolsAndChat(); };
+
+    // Balance & Guardrails
+    async function refreshTreasuryBalance(dao) {
+      if (!dao.address || !state.chain.rest?.length) {
+        $('treasuryMainBal').textContent = 'Not linked';
+        $('treasuryFeeBal').textContent = 'Add your DAO treasury address below to see live balances.';
+        return;
+      }
+      $('treasuryMainBal').textContent = 'Checking…';
+      try {
+        const { data } = await fetchWithFailover(state.chain.rest, `/cosmos/bank/v1beta1/balances/${dao.address}`);
+        const bals = data.balances || [];
+        const st = state.chain.tokens.staking;
+        const fe = state.chain.tokens.fee;
+        const mainAmt = bals.find((b) => b.denom === st.denom)?.amount || '0';
+        const feeAmt = bals.find((b) => b.denom === fe.denom)?.amount || '0';
+        $('treasuryMainBal').textContent = `${formatUnits(mainAmt, st.decimals)} ${st.symbol}`;
+        $('treasuryFeeBal').textContent = `Fee balance: ${formatUnits(feeAmt, fe.decimals)} ${fe.symbol}`;
+      } catch {
+        $('treasuryMainBal').textContent = 'Unavailable';
+        $('treasuryFeeBal').textContent = 'Could not load balance for that address.';
       }
     }
 
-    async function selectChain(id) {
-      state.chain = state.registry.chains.find((c) => c.id === id);
-      state.adapter = createAdapter(state.chain);
-      state.account = null;
-      updateUrlChainParam(id);
-      $('chainBadge').textContent = state.chain.badge || state.chain.driver;
-      $('directVoteNotice').style.display = state.chain.governance?.directStakerVotingOnly ? 'flex' : 'none';
-      $('feeWarningBanner').style.display = 'none';
-      $('connectBtn').textContent = state.chain.driver === 'gno' ? 'Connect Adena' : 'Connect Keplr / Leap';
-      await loadData();
+    function runLiveSafetyPreview() {
+      const dao = activeDao();
+      if (!dao) return { ok: false, checks: [] };
+      const type = $('actionType').value;
+      const amtTokens = Number($('payoutAmount').value || 0);
+      const dec = state.chain.tokens.staking.decimals || 6;
+
+      const chainWithDaoRules = {
+        ...state.chain,
+        guardrails: {
+          paused: dao.guardrails.paused,
+          maxSinglePayout: dao.guardrails.maxSinglePayout * Math.pow(10, dec),
+          windowSpendLimit: dao.guardrails.windowSpendLimit * Math.pow(10, dec),
+          cooldownBlocks: dao.guardrails.cooldownBlocks
+        }
+      };
+
+      const actionObj = { signMode: 'SIGN_MODE_DIRECT', messages: [] };
+      if (type === 'payout') {
+        actionObj.payoutAmountBase = Math.round(amtTokens * Math.pow(10, dec));
+        actionObj.windowSpentBase = 0;
+      }
+
+      const report = evaluateGuardrails(chainWithDaoRules, actionObj);
+      $('liveCheckList').innerHTML = report.checks.map((c) => `
+        <li>
+          <span class="${c.pass ? 'check-ok' : 'check-fail'}">${c.pass ? '✔ Pass' : '✖ Blocked'}</span>
+          — <strong>${c.label}:</strong> <span class="muted">${c.detail}</span>
+        </li>
+      `).join('');
+      return report;
     }
+
+    function renderDao() {
+      const dao = activeDao();
+      if (!dao) return;
+      const sym = state.chain.tokens.staking.symbol;
+
+      $('daoNameHeading').textContent = dao.name;
+      $('daoStatusPill').textContent = dao.guardrails.paused ? 'Paused' : 'Active';
+      $('daoStatusPill').className = `pill ${dao.guardrails.paused ? 'bad' : 'ok'}`;
+      $('pausedBanner').style.display = dao.guardrails.paused ? 'block' : 'none';
+
+      const gateLabel = dao.voterGate === 'credential' ? 'Soulbound Pass Gate' : dao.voterGate === 'stakers' ? 'Direct Stakers' : 'Multisig Council';
+      $('daoMetaText').textContent = `${state.chain.name} · ${dao.threshold} of ${Math.max(dao.members.length, dao.threshold)} approvals · ${gateLabel}`;
+      $('chainNameInline').textContent = state.chain.name;
+
+      $('guardSummaryStat').textContent = dao.guardrails.paused ? 'Paused' : `Max ${dao.guardrails.maxSinglePayout.toLocaleString()} ${sym}`;
+      $('guardSummarySub').textContent = `Budget cap: ${dao.guardrails.windowSpendLimit.toLocaleString()} ${sym} · Cooldown: ${dao.guardrails.cooldownBlocks} blocks`;
+
+      $('memberSummaryStat').textContent = `${(dao.pools || []).length} Pools · ${dao.members.length} Members`;
+      $('memberSummarySub').textContent = `${dao.threshold} approvals needed · ${gateLabel}`;
+
+      $('daoAddrInput').value = dao.address || '';
+      $('payoutTokenSym').textContent = sym;
+      document.querySelectorAll('.token-sym').forEach((el) => (el.textContent = sym));
+
+      $('ruleMaxSingle').value = dao.guardrails.maxSinglePayout;
+      $('ruleWindowCap').value = dao.guardrails.windowSpendLimit;
+      $('ruleCooldown').value = dao.guardrails.cooldownBlocks;
+      $('togglePauseBtn').textContent = dao.guardrails.paused ? 'Resume Payouts' : 'Pause All Payouts';
+      $('togglePauseBtn').className = dao.guardrails.paused ? 'sage' : 'danger';
+
+      $('voterGateType').value = dao.voterGate;
+      $('approvalThreshold').value = dao.threshold;
+      $('memberList').innerHTML = dao.members.map((m, idx) => `
+        <div class="list-item">
+          <div><strong>${m.name}</strong><div class="mono muted">${m.address}</div></div>
+          <button data-del-member="${idx}" class="small">Remove</button>
+        </div>
+      `).join('') || '<div class="muted">No members added yet.</div>';
+      $('memberList').querySelectorAll('button[data-del-member]').forEach((b) => {
+        b.onclick = () => { dao.members.splice(Number(b.dataset.delMember), 1); saveAllDaos(); renderDao(); };
+      });
+
+      $('queueCount').textContent = dao.queue.length ? `(${dao.queue.length})` : '';
+      $('queueList').innerHTML = dao.queue.map((item, idx) => `
+        <div class="card" style="padding:1rem;">
+          <div class="row-between">
+            <div>
+              <strong>${item.title}</strong>
+              <div class="muted">${item.reason || 'No note provided'} · ${new Date(item.createdAt).toLocaleString()}</div>
+            </div>
+            <span class="pill ${item.envelope.guardrails.ok ? 'ok' : 'bad'}">${item.envelope.guardrails.ok ? 'Safety Checks Passed' : 'Flagged by Firewall'}</span>
+          </div>
+          <pre>${JSON.stringify(item.envelope, null, 2)}</pre>
+          <div class="controls">
+            <button data-copy-q="${idx}" class="small">Copy Bundle</button>
+            <button data-dl-q="${idx}" class="primary small">Download .json</button>
+            <button data-rm-q="${idx}" class="small">Remove</button>
+          </div>
+        </div>
+      `).join('') || '<div class="muted">No actions in the queue yet. Draft a payout or use Mint PHOTON to get started.</div>';
+
+      $('queueList').querySelectorAll('button[data-copy-q]').forEach((b) => {
+        b.onclick = () => navigator.clipboard.writeText(JSON.stringify(dao.queue[b.dataset.copyQ].envelope, null, 2));
+      });
+      $('queueList').querySelectorAll('button[data-dl-q]').forEach((b) => {
+        b.onclick = () => downloadJson(`dao-action-${state.chain.id}-${Date.now()}.json`, dao.queue[b.dataset.dlQ].envelope);
+      });
+      $('queueList').querySelectorAll('button[data-rm-q]').forEach((b) => {
+        b.onclick = () => { dao.queue.splice(Number(b.dataset.rmQ), 1); saveAllDaos(); renderDao(); };
+      });
+
+      renderPoolsAndChat();
+      runLiveSafetyPreview();
+      refreshTreasuryBalance(dao);
+    }
+
+    function populateDaoDropdown() {
+      const chainDaos = state.daos.filter((d) => d.chainId === state.chain.id);
+      if (!chainDaos.length) { state.daos.push(...defaultDaosForChain(state.chain)); saveAllDaos(); }
+      const list = state.daos.filter((d) => d.chainId === state.chain.id);
+      $('daoSelect').innerHTML = list.map((d) => `<option value="${d.id}">${d.name}</option>`).join('');
+      state.activeDaoId = list[0].id;
+      $('daoSelect').value = state.activeDaoId;
+      renderDao();
+    }
+
+    async function selectChain(chainId) {
+      state.chain = state.registry.chains.find((c) => c.id === chainId);
+      state.adapter = createAdapter(state.chain);
+      updateUrlChainParam(chainId);
+      $('connectBtn').textContent = state.wallet
+        ? `${state.wallet.address.slice(0, 8)}…${state.wallet.address.slice(-4)}`
+        : (state.chain.driver === 'gno' ? 'Connect Adena' : 'Connect Keplr / Leap');
+      populateDaoDropdown();
+      await refreshPhotonRate();
+    }
+
+    // Events
+    $('chainSelect').onchange = (e) => selectChain(e.target.value);
+    $('daoSelect').onchange = (e) => { state.activeDaoId = e.target.value; renderDao(); };
+
+    $('newDaoBtn').onclick = () => {
+      const name = prompt(`Name for your new DAO on ${state.chain.name}:`);
+      if (!name?.trim()) return;
+      const newDao = {
+        id: `${state.chain.id}-${Date.now()}`,
+        chainId: state.chain.id,
+        name: name.trim(),
+        address: '',
+        voterGate: 'credential',
+        threshold: 2,
+        guardrails: { paused: false, maxSinglePayout: 2500, windowSpendLimit: 10000, cooldownBlocks: 50 },
+        members: state.wallet ? [{ name: 'Creator', address: state.wallet.address }] : [],
+        pools: [{ id: `pool-${Date.now()}`, name: 'General Treasury Pool', allocation: 5000, soulboundBadge: `${name.trim()} Member Pass`, messages: [] }],
+        queue: []
+      };
+      state.daos.push(newDao);
+      saveAllDaos();
+      populateDaoDropdown();
+      state.activeDaoId = newDao.id;
+      $('daoSelect').value = newDao.id;
+      renderDao();
+    };
+
+    $('saveAddrBtn').onclick = () => {
+      activeDao().address = $('daoAddrInput').value.trim();
+      saveAllDaos();
+      $('addrStatus').textContent = 'Saved';
+      setTimeout(() => ($('addrStatus').textContent = ''), 1500);
+      refreshTreasuryBalance(activeDao());
+    };
+
+    $('quickPayoutBtn').onclick = () => openTab('payout');
+    $('quickPoolsBtn').onclick = () => openTab('pools');
+
+    $('actionType').onchange = () => {
+      const t = $('actionType').value;
+      $('payoutFields').style.display = t === 'payout' ? 'grid' : 'none';
+      $('govVoteFields').style.display = t !== 'payout' ? 'grid' : 'none';
+      $('govChoiceWrap').style.display = t === 'vote' ? 'block' : 'none';
+      runLiveSafetyPreview();
+    };
+    $('payoutAmount').oninput = runLiveSafetyPreview;
+
+    $('stageActionBtn').onclick = () => {
+      const dao = activeDao();
+      const type = $('actionType').value;
+      const reason = $('actionNote').value.trim();
+      const report = runLiveSafetyPreview();
+      if (!report.ok && !confirm('Spending Safety Rules flagged this action. Add to queue anyway for review?')) return;
+
+      const dec = state.chain.tokens.staking.decimals || 6;
+      const fromAddr = dao.address || state.wallet?.address || `<${state.chain.bech32Prefix.toUpperCase()}_DAO_ADDRESS>`;
+      let title = '';
+      let tx = null;
+
+      if (type === 'payout') {
+        const to = $('payoutRecipient').value.trim() || '<RECIPIENT_ADDRESS>';
+        const amt = Number($('payoutAmount').value || 0);
+        const poolName = dao.pools.find((p) => p.id === $('payoutPoolSelect').value)?.name || 'Treasury';
+        title = `[${poolName}] Send ${amt} ${state.chain.tokens.staking.symbol} to ${to.slice(0, 14)}…`;
+        tx = {
+          chainId: state.chain.id,
+          signMode: 'SIGN_MODE_DIRECT',
+          fee: { amount: [{ denom: state.chain.tokens.fee.denom, amount: '5000' }], gas: '200000' },
+          memo: reason || `DAO payout from ${poolName}`,
+          messages: [{
+            '@type': '/cosmos.bank.v1beta1.MsgSend',
+            from_address: fromAddr,
+            to_address: to,
+            amount: [{ denom: state.chain.tokens.staking.denom, amount: String(Math.round(amt * Math.pow(10, dec))) }]
+          }]
+        };
+      } else if (type === 'vote') {
+        const pid = $('govPropId').value || '1';
+        const choice = $('govChoice').value;
+        title = `DAO Vote ${choice} on Proposal #${pid}`;
+        tx = state.adapter.buildVoteTx(pid, choice, fromAddr);
+      } else if (type === 'coredao_extend') {
+        const pid = $('govPropId').value || '1';
+        title = `Steering DAO: Extend Voting Period on Proposal #${pid}`;
+        tx = {
+          chainId: state.chain.id,
+          signMode: 'SIGN_MODE_DIRECT',
+          fee: { amount: [{ denom: state.chain.tokens.fee.denom, amount: '5000' }], gas: '200000' },
+          memo: reason || 'Steering DAO voting extension',
+          messages: [{ '@type': '/atomone.coredaos.v1.MsgExtendVotingPeriod', authority: fromAddr, proposal_id: String(pid) }]
+        };
+      } else if (type === 'coredao_halt') {
+        const pid = $('govPropId').value || '1';
+        title = `Oversight DAO: Pause / Halt Proposal #${pid}`;
+        tx = {
+          chainId: state.chain.id,
+          signMode: 'SIGN_MODE_DIRECT',
+          fee: { amount: [{ denom: state.chain.tokens.fee.denom, amount: '5000' }], gas: '200000' },
+          memo: reason || 'Oversight DAO safety halt',
+          messages: [{ '@type': '/atomone.coredaos.v1.MsgVetoProposal', authority: fromAddr, proposal_id: String(pid) }]
+        };
+      }
+
+      dao.queue.unshift({ title, reason, createdAt: new Date().toISOString(), envelope: buildMcpEnvelope(state.chain, tx, report) });
+      saveAllDaos();
+      renderDao();
+      openTab('queue');
+    };
+
+    $('saveGuardBtn').onclick = () => {
+      const dao = activeDao();
+      dao.guardrails.maxSinglePayout = Number($('ruleMaxSingle').value || 0);
+      dao.guardrails.windowSpendLimit = Number($('ruleWindowCap').value || 0);
+      dao.guardrails.cooldownBlocks = Number($('ruleCooldown').value || 0);
+      saveAllDaos();
+      $('guardSavedMsg').textContent = 'Safety rules updated.';
+      setTimeout(() => ($('guardSavedMsg').textContent = ''), 1800);
+      renderDao();
+    };
+
+    $('togglePauseBtn').onclick = () => { activeDao().guardrails.paused = !activeDao().guardrails.paused; saveAllDaos(); renderDao(); };
+    $('saveVotingRulesBtn').onclick = () => {
+      const dao = activeDao();
+      dao.voterGate = $('voterGateType').value;
+      dao.threshold = Math.max(1, Number($('approvalThreshold').value || 1));
+      saveAllDaos();
+      renderDao();
+    };
+    $('addMemberBtn').onclick = () => {
+      const name = $('newMemberName').value.trim();
+      const address = $('newMemberAddr').value.trim();
+      if (!name || !address) return;
+      activeDao().members.push({ name, address });
+      $('newMemberName').value = '';
+      $('newMemberAddr').value = '';
+      saveAllDaos();
+      renderDao();
+    };
+    $('clearQueueBtn').onclick = () => { activeDao().queue = []; saveAllDaos(); renderDao(); };
 
     $('connectBtn').onclick = async () => {
       try {
-        state.account = await state.adapter.connectWallet();
-        $('acctAddr').textContent = state.account.address;
-        $('acctMeta').textContent = `${state.account.name} · ${state.account.signMode}`;
-        const st = await state.adapter.getAccountState(state.account.address);
-        $('votingPower').textContent = st.votingPower;
-        if (st.feeWarning) { $('feeWarningText').textContent = st.feeWarning; $('feeWarningBanner').style.display = 'flex'; }
+        state.wallet = await state.adapter.connectWallet();
+        $('connectBtn').textContent = `${state.wallet.address.slice(0, 8)}…${state.wallet.address.slice(-4)}`;
+        renderPoolsAndChat();
       } catch (e) { alert(e.message); }
     };
-    $('stageMintPhotonBtn').onclick = () => state.adapter.buildMintPhotonTx && stageUnsignedTx(state.adapter.buildMintPhotonTx('1000000', state.account?.address));
-    $('chainSelect').onchange = (e) => selectChain(e.target.value);
-    $('refreshBtn').onclick = loadData;
-    $('copyTxBtn').onclick = () => navigator.clipboard.writeText(JSON.stringify(state.lastEnvelope, null, 2));
-    $('downloadTxBtn').onclick = () => downloadJson(`unsigned-tx-${state.chain.id}.json`, state.lastEnvelope);
 
     (async () => {
       state.registry = await loadRegistry();
+      state.daos = loadAllDaos();
       const active = state.registry.chains.filter((c) => !c.disabled);
-      $('chainSelect').innerHTML = active.map((c) => `<option value="${c.id}">${c.name} (${c.id})</option>`).join('');
+      $('chainSelect').innerHTML = active.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
       const initId = resolveInitialChainId(state.registry);
       $('chainSelect').value = initId;
       await selectChain(initId);
+      startMarqueeTicker($('marqueeTrack'), state.registry);
     })();
   </script>
 </body>
