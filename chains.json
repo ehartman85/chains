@@ -1,0 +1,101 @@
+{
+  "defaultChain": "atomone-1",
+  "chains": [
+    {
+      "id": "atomone-1",
+      "name": "AtomOne",
+      "badge": "Hub · v4",
+      "ecosystem": "atomone",
+      "driver": "atomone",
+      "bech32Prefix": "atone",
+      "coinType": 118,
+      "rpc": [
+        "https://atomone-rpc.publicnode.com:443",
+        "https://atomone-rpc.allinbits.com",
+        "https://rpc.atomone.chaintools.tech"
+      ],
+      "rest": [
+        "https://atomone-rest.publicnode.com",
+        "https://atomone-api.allinbits.com",
+        "https://api.atomone.chaintools.tech"
+      ],
+      "tokens": {
+        "staking": { "denom": "uatone", "symbol": "ATONE", "decimals": 6 },
+        "fee": { "denom": "uphoton", "symbol": "PHOTON", "decimals": 6 },
+        "mintPhotonFeeDenom": "uatone",
+        "minGasPrice": 0.01
+      },
+      "governance": {
+        "govRestPath": "/atomone/gov/v1/proposals",
+        "photonRatePath": "/atomone/photon/v1/conversion_rate",
+        "coreDaosParamsPath": "/atomone/coredaos/v1/params",
+        "directStakerVotingOnly": true,
+        "coreDaos": true,
+        "disabledSignModes": ["SIGN_MODE_DIRECT_AUX"]
+      },
+      "guardrails": {
+        "paused": false,
+        "maxSinglePayout": 5000000000,
+        "windowSpendLimit": 20000000000,
+        "cooldownBlocks": 100
+      }
+    },
+    {
+      "id": "atomone-testnet-1",
+      "name": "AtomOne Testnet",
+      "badge": "Testnet",
+      "ecosystem": "atomone",
+      "driver": "atomone",
+      "bech32Prefix": "atone",
+      "coinType": 118,
+      "rpc": ["https://rpc.testcosmos.directory/atomonetestnet"],
+      "rest": ["https://rest.testcosmos.directory/atomonetestnet"],
+      "tokens": {
+        "staking": { "denom": "uatone", "symbol": "ATONE", "decimals": 6 },
+        "fee": { "denom": "uphoton", "symbol": "PHOTON", "decimals": 6 },
+        "mintPhotonFeeDenom": "uatone",
+        "minGasPrice": 0.01
+      },
+      "governance": {
+        "govRestPath": "/atomone/gov/v1/proposals",
+        "photonRatePath": "/atomone/photon/v1/conversion_rate",
+        "coreDaosParamsPath": "/atomone/coredaos/v1/params",
+        "directStakerVotingOnly": true,
+        "coreDaos": true,
+        "disabledSignModes": ["SIGN_MODE_DIRECT_AUX"]
+      },
+      "guardrails": {
+        "paused": false,
+        "maxSinglePayout": 10000000000,
+        "windowSpendLimit": 50000000000,
+        "cooldownBlocks": 20
+      }
+    },
+    {
+      "id": "gnoland-1",
+      "name": "Gno.land",
+      "badge": "GnoVM · DAO Station",
+      "ecosystem": "gno",
+      "driver": "gno",
+      "bech32Prefix": "g",
+      "rpc": ["https://rpc.gno.land:443"],
+      "realmPath": "gno.land/r/edwin/dao_station",
+      "tokens": {
+        "staking": { "denom": "ugnot", "symbol": "GNOT", "decimals": 6 },
+        "fee": { "denom": "ugnot", "symbol": "GNOT", "decimals": 6 },
+        "minGasPrice": 0.001
+      },
+      "governance": {
+        "directStakerVotingOnly": false,
+        "coreDaos": false,
+        "soulboundGate": true
+      },
+      "guardrails": {
+        "paused": false,
+        "maxSinglePayout": 5000000000,
+        "windowSpendLimit": 20000000000,
+        "cooldownBlocks": 100
+      }
+    }
+  ]
+}

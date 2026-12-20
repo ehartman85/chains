@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>chains.idox.studio — Multi-Chain DAO Station</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>chains.idox.studio</h1>
+      <span id="chainBadge" class="badge">Loading…</span>
+    </div>
+    <div class="controls">
+      <select id="chainSelect"></select>
+      <button id="connectBtn" class="primary">Connect Wallet</button>
+    </div>
+  </header>
+  <main>
+    <div id="directVoteNotice" class="banner" style="display:none;">
+      <div><strong>Direct Staker Voting:</strong> AtomOne validators cannot vote with delegators' stake.</div>
+      <span class="mono">SIGN_MODE_DIRECT / AMINO</span>
+    </div>
+    <div id="feeWarningBanner" class="banner warn" style="display:none;">
+      <div id="feeWarningText"></div>
+      <button id="stageMintPhotonBtn" class="primary">Stage MsgMintPhoton (1 ATONE)</button>
+    </div>
+    <section class="grid-3">
+      <div class="card"><h2>Account</h2><div id="acctAddr" class="stat-value" style="font-size:.9rem;word-break:break-all;">Not connected</div><div id="acctMeta" class="muted">Zero-key MCP staging ready</div></div>
+      <div class="card"><h2>Voting Power</h2><div id="votingPower" class="stat-value">—</div><div id="balancesText" class="muted">Connect wallet</div></div>
+      <div class="card"><h2>Network / Photon</h2><div id="networkStat" class="stat-value">—</div><div id="endpointText" class="muted mono">…</div></div>
+    </section>
+    <section class="card">
+      <div class="proposal-top" style="margin-bottom:.75rem;"><h2 style="margin:0;">Governance Proposals</h2><button id="refreshBtn">Refresh</button></div>
+      <div id="proposalList" class="proposal-list"><div class="muted">Loading…</div></div>
+    </section>
+    <section class="card">
+      <div class="proposal-top" style="margin-bottom:.5rem;">
+        <h2 style="margin:0;">Guardrail Pre-Flight &amp; idox-mcp Stager</h2>
+        <div class="controls"><button id="copyTxBtn" disabled>Copy JSON</button><button id="downloadTxBtn" disabled>Download .json</button></div>
+      </div>
+      <ul id="guardChecks" class="check-list"></ul>
+      <pre id="stagedOutput">// Click any Vote button to generate a verified unsigned transaction envelope.</pre>
+    </section>
+  </main>
+  <script type="module">
+    import { loadRegistry, resolveInitialChainId, updateUrlChainParam, createAdapter } from './core/router.js';
+    import { evaluateGuardrails } from './core/guard.js';
+    import { buildMcpEnvelope, downloadJson } from './core/mcp-bridge.js';
+
+    const state = { registry: null, chain: null, adapter: null, account: null, lastEnvelope: null };
+    const $ = (id) => document.getElementById(id);
+
+    function stageUnsignedTx(tx) {
+      const report = evaluateGuardrails(state.chain, { messages: tx.messages, signMode: tx.signMode });
+      state.lastEnvelope = buildMcpEnvelope(state.chain, tx, report);
+      $('guardChecks').innerHTML = report.checks.map((c) => `<li><span class="${c.pass ? 'pass' : 'fail'}">${c.pass ? '✔' : '✖'}</span> <strong>${c.label}:</strong> ${c.detail}</li>`).join('');
+      $('stagedOutput').textContent = JSON.stringify(state.lastEnvelope, null, 2);
+      $('copyTxBtn').disabled = false;
+      $('downloadTxBtn').disabled = false;
+    }
+
+    async function loadData() {
+      $('proposalList').innerHTML = '<div class="muted">Querying endpoints…</div>';
+      const [stats, props] = await Promise.allSettled([state.adapter.getNetworkStats(), state.adapter.getProposals(15)]);
+      if (stats.status === 'fulfilled') {
+        $('networkStat').textContent = stats.value.conversionRate ? `1 ATONE ≈ ${Number(stats.value.conversionRate).toFixed(4)} PHOTON` : state.adapter.name;
+        if (stats.value.endpoint) $('endpointText').textContent = stats.value.endpoint;
+      }
+      if (props.status === 'fulfilled') {
+        if (props.value.endpoint) $('endpointText').textContent = props.value.endpoint;
+        $('proposalList').innerHTML = props.value.proposals.map((p) => `
+          <div class="proposal-item">
+            <div class="proposal-top"><strong>#${p.id} · ${p.title}</strong><span class="badge">${String(p.status).replace('PROPOSAL_STATUS_','')}</span></div>
+            <div class="muted">${(p.summary || '').slice(0, 200)}</div>
+            <div class="vote-bar">
+              <button data-v="YES" data-id="${p.id}">Stage YES</button>
+              <button data-v="NO" data-id="${p.id}">Stage NO</button>
+              <button data-v="ABSTAIN" data-id="${p.id}">Stage ABSTAIN</button>
+            </div>
+          </div>`).join('') || '<div class="muted">No proposals found.</div>';
+        $('proposalList').querySelectorAll('button[data-v]').forEach((b) => {
+          b.onclick = () => stageUnsignedTx(state.adapter.buildVoteTx(b.dataset.id, b.dataset.v, state.account?.address));
+        });
+      } else {
+        $('proposalList').innerHTML = `<div class="fail">${props.reason}</div>`;
+      }
+    }
+
+    async function selectChain(id) {
+      state.chain = state.registry.chains.find((c) => c.id === id);
+      state.adapter = createAdapter(state.chain);
+      state.account = null;
+      updateUrlChainParam(id);
+      $('chainBadge').textContent = state.chain.badge || state.chain.driver;
+      $('directVoteNotice').style.display = state.chain.governance?.directStakerVotingOnly ? 'flex' : 'none';
+      $('feeWarningBanner').style.display = 'none';
+      $('connectBtn').textContent = state.chain.driver === 'gno' ? 'Connect Adena' : 'Connect Keplr / Leap';
+      await loadData();
+    }
+
+    $('connectBtn').onclick = async () => {
+      try {
+        state.account = await state.adapter.connectWallet();
+        $('acctAddr').textContent = state.account.address;
+        $('acctMeta').textContent = `${state.account.name} · ${state.account.signMode}`;
+        const st = await state.adapter.getAccountState(state.account.address);
+        $('votingPower').textContent = st.votingPower;
+        if (st.feeWarning) { $('feeWarningText').textContent = st.feeWarning; $('feeWarningBanner').style.display = 'flex'; }
+      } catch (e) { alert(e.message); }
+    };
+    $('stageMintPhotonBtn').onclick = () => state.adapter.buildMintPhotonTx && stageUnsignedTx(state.adapter.buildMintPhotonTx('1000000', state.account?.address));
+    $('chainSelect').onchange = (e) => selectChain(e.target.value);
+    $('refreshBtn').onclick = loadData;
+    $('copyTxBtn').onclick = () => navigator.clipboard.writeText(JSON.stringify(state.lastEnvelope, null, 2));
+    $('downloadTxBtn').onclick = () => downloadJson(`unsigned-tx-${state.chain.id}.json`, state.lastEnvelope);
+
+    (async () => {
+      state.registry = await loadRegistry();
+      const active = state.registry.chains.filter((c) => !c.disabled);
+      $('chainSelect').innerHTML = active.map((c) => `<option value="${c.id}">${c.name} (${c.id})</option>`).join('');
+      const initId = resolveInitialChainId(state.registry);
+      $('chainSelect').value = initId;
+      await selectChain(initId);
+    })();
+  </script>
+</body>
+</html>

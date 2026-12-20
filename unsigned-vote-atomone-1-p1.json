@@ -1,0 +1,35 @@
+{
+  "schema": "idox-mcp/unsigned-tx/v1",
+  "stagedAt": "2026-12-20T05:38:25.783663+00:00",
+  "chain": {
+    "id": "atomone-1",
+    "driver": "atomone",
+    "bech32Prefix": "atone"
+  },
+  "guardrails": {
+    "paused": false,
+    "signMode": "SIGN_MODE_DIRECT"
+  },
+  "payload": {
+    "chainId": "atomone-1",
+    "signMode": "SIGN_MODE_DIRECT",
+    "fee": {
+      "amount": [
+        {
+          "denom": "uphoton",
+          "amount": "5000"
+        }
+      ],
+      "gas": "200000"
+    },
+    "memo": "Voted via chains.idox.studio CLI",
+    "messages": [
+      {
+        "@type": "/atomone.gov.v1.MsgVote",
+        "proposal_id": "1",
+        "voter": "atone1youraddresshere",
+        "option": "VOTE_OPTION_YES"
+      }
+    ]
+  }
+}
