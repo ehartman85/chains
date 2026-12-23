@@ -479,116 +479,15 @@ footer {
 a { color: var(--sage); text-decoration: none; font-weight: 600; }
 a:hover { text-decoration: underline; }
 
-
-/* === WHY DAOS EXPLAINER SECTION === */
-.dao-explainer {
-  max-width: 1120px;
-  margin: 2.5rem auto 2rem;
-  padding: 2rem;
-  background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e2ddd5);
-  border-radius: 16px;
+/* === WHY DAOS THEME-NATIVE ENHANCEMENTS === */
+html {
+  scroll-behavior: smooth;
 }
-.dao-explainer-header {
-  max-width: 760px;
-  margin-bottom: 1.75rem;
+#why-daos {
+  scroll-margin-top: 5.5rem;
 }
-.dao-pill-tag {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 0.28rem 0.75rem;
-  border-radius: 999px;
-  background: rgba(74, 107, 83, 0.12);
-  color: var(--sage, #3d5a45);
-  margin-bottom: 0.75rem;
-}
-.dao-explainer-header h2 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
-  line-height: 1.25;
-  margin: 0 0 0.65rem;
-}
-.dao-explainer-lead {
-  color: var(--muted, #5c5852);
-  line-height: 1.65;
-  margin: 0;
-}
-.dao-explainer-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.1rem;
-  margin-bottom: 1.5rem;
-}
-.dao-story-card {
-  padding: 1.25rem;
-  border-radius: 12px;
-  border: 1px solid var(--border, #e2ddd5);
-  background: var(--bg, #faf8f5);
-}
-.dao-step-num {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem;
-  color: var(--sage, #3d5a45);
-  font-weight: 600;
-  margin-bottom: 0.4rem;
-}
-.dao-story-card h3 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.1rem;
-  margin: 0 0 0.5rem;
-}
-.dao-story-card p {
-  font-size: 0.92rem;
-  line-height: 1.55;
-  color: var(--muted, #5c5852);
-  margin: 0 0 0.55rem;
-}
-.dao-story-card p:last-child { margin-bottom: 0; }
-.dao-callout-band {
-  padding: 1.25rem 1.5rem;
-  border-radius: 12px;
-  border-left: 4px solid var(--sage, #3d5a45);
-  background: rgba(74, 107, 83, 0.08);
-  margin-bottom: 1.75rem;
-}
-.dao-callout-band h3 {
-  font-family: Georgia, "Times New Roman", serif;
-  margin: 0 0 0.35rem;
-  font-size: 1.1rem;
-}
-.dao-callout-band p {
-  margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.6;
-  color: var(--text, #1f1d1a);
-}
-.dao-station-summary h3 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.2rem;
-  margin: 0 0 1rem;
-}
-.dao-pillars {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.9rem;
-}
-.dao-pillar {
-  padding: 1rem 1.1rem;
-  border-radius: 10px;
-  border: 1px solid var(--border, #e2ddd5);
-  background: var(--bg, #faf8f5);
-}
-.dao-pillar strong {
-  display: block;
-  font-size: 0.95rem;
-  margin-bottom: 0.35rem;
-  color: var(--sage, #3d5a45);
-}
-.dao-pillar span {
-  font-size: 0.88rem;
-  line-height: 1.5;
-  color: var(--muted, #5c5852);
+.dao-callout {
+  background: var(--sage-tint);
+  border-color: var(--sage-border);
+  border-left: 4px solid var(--sage);
 }
