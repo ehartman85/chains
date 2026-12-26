@@ -98,31 +98,67 @@
     <section id="tab-overview" class="tab-panel active">
       <div id="onboardingGuide" class="card" style="margin-bottom:1rem; border-left:4px solid #1f5c43;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
-          <div>
-            <div class="card-label" style="margin-bottom:0.25rem;">Start Here · Concept to Reality</div>
-            <h2 style="margin:0 0 0.35rem 0;">A Shared Team Treasury With Automatic Safety Rules</h2>
-            <p class="muted" style="margin:0; max-width:68ch;">
-              Instead of trusting a single wallet with community funds, this workspace lets your team keep its treasury on its home chain while enforcing hard payout caps, verified member sign-off, and a co-sign queue before anything moves.
+          <div style="max-width:76ch;">
+            <div class="card-label" style="margin-bottom:0.25rem;">DAO Workflow · Any Chain · Concept to Reality</div>
+            <h2 style="margin:0 0 0.5rem 0;">So you want to start a DAO?</h2>
+            <p class="muted" style="margin:0 0 0.55rem 0; line-height:1.55;">
+              You've found an ecosystem with a mission that speaks to you, and you want to get behind it and lead directives that push the product forward. Most chains maintain a treasury or community pool that grants funding after a community vote—following a cycle of <strong>discussion, revision, more discussion, and more revision</strong> until the plan is solid.
+            </p>
+            <p class="muted" style="margin:0 0 0.55rem 0; line-height:1.55;">
+              Once ready, proposals move into the <strong>deposit and voting stage</strong>, where parameters vary by chain: <strong>AtomOne</strong> uses a dynamic ATONE governance deposit (512 ATONE floor) and PHOTON for gas, while <strong>Gno.land</strong> routes proposals through <strong>GovDAO</strong> (membership-gated with standard tx gas and on-chain storage costs).
             </p>
           </div>
-          <button id="dismissGuideBtn" class="sage" style="font-size:0.8rem;">Hide Guide</button>
+          <div class="controls" style="gap:0.5rem;">
+            <a href="https://dao.idox.studio" target="_blank" rel="noopener" class="primary" style="text-decoration:none; font-size:0.8rem; padding:0.45rem 0.85rem; border-radius:8px;">Open Gno.land DAO Station ↗</a>
+            <button id="dismissGuideBtn" class="sage" style="font-size:0.8rem;">Hide Guide</button>
+          </div>
         </div>
 
-        <div class="grid-3" style="margin-top:1rem;">
-          <div style="padding:0.75rem; border-radius:10px; background:rgba(31,92,67,0.06);">
-            <div class="card-label">Step 1 · Connect</div>
-            <p class="muted" style="margin:0.25rem 0 0.6rem 0; font-size:0.85rem;">Link your team's treasury address below, or load a sample treasury to see how it works.</p>
-            <button id="loadDemoTreasuryBtn" class="primary" style="font-size:0.8rem;">Try Sample Treasury</button>
+        <!-- Post-Vote Reality: Pass vs. Fail -->
+        <div class="grid-2" style="margin-top:0.75rem; gap:0.75rem;">
+          <div style="padding:0.85rem; border-radius:10px; background:rgba(31,92,67,0.08); border:1px solid rgba(31,92,67,0.22);">
+            <div class="card-label" style="color:#1f5c43;">If the Vote Passes</div>
+            <p class="muted" style="margin:0.3rem 0 0 0; font-size:0.86rem; line-height:1.5;">
+              The treasury you created and assigned on the proposal is <strong>funded deterministically</strong> right after the passing vote (depending on the chain's governance execution). From there, <strong>IDOX DAO-Station</strong> gives your team the social rooms, spending guardrails, and transparent accounting to deliver.
+            </p>
           </div>
-          <div style="padding:0.75rem; border-radius:10px; background:rgba(31,92,67,0.06);">
-            <div class="card-label">Step 2 · Safety Rules</div>
-            <p class="muted" style="margin:0.25rem 0 0.6rem 0; font-size:0.85rem;">Review your max single payout, rolling budget cap, and emergency pause switch.</p>
-            <button id="guideStepRulesBtn" class="sage" style="font-size:0.8rem;">View Safety Rules →</button>
+          <div style="padding:0.85rem; border-radius:10px; background:rgba(180,83,9,0.06); border:1px solid rgba(180,83,9,0.22);">
+            <div class="card-label" style="color:#9a3412;">If the Vote Fails</div>
+            <p class="muted" style="margin:0.3rem 0 0 0; font-size:0.86rem; line-height:1.5;">
+              It's back to the drawing board—<strong>tighten up your language, narrow the scope, and define clear KPIs</strong> for the community to review. Good proposals often take more than one pass to earn broad trust.
+            </p>
           </div>
-          <div style="padding:0.75rem; border-radius:10px; background:rgba(31,92,67,0.06);">
-            <div class="card-label">Step 3 · Safe Payout</div>
-            <p class="muted" style="margin:0.25rem 0 0.6rem 0; font-size:0.85rem;">Draft a test payout and watch the firewall check it before it enters the co-sign queue.</p>
-            <button id="guideStepPayoutBtn" class="sage" style="font-size:0.8rem;">Draft a Payout →</button>
+        </div>
+
+        <!-- IDOX Milestone Rule -->
+        <div style="margin-top:0.75rem; padding:0.75rem 0.9rem; border-radius:10px; background:rgba(15,23,42,0.04); border:1px solid rgba(15,23,42,0.12); font-size:0.86rem; line-height:1.5;">
+          <strong>The IDOX Rule — No Milestones, No Payout:</strong> Inside the IDOX realm and DAO Station, capital unlocks only when verifiable benchmarks are met. If you can't hit your milestones, you don't get funded—so be realistic and set <strong>attainable, manageable, and genuinely beneficial benchmarks</strong> from day one.
+        </div>
+
+        <!-- 4 Clickable Action Steps -->
+        <div class="grid-2" style="margin-top:0.9rem; gap:0.75rem;">
+          <div class="guide-step-card" data-goto-tab="pools" role="button" tabindex="0" style="cursor:pointer; padding:0.85rem; border-radius:10px; background:rgba(31,92,67,0.06); border:1px solid rgba(31,92,67,0.16); transition:background 0.15s;">
+            <div class="card-label">1. Discuss &amp; Revise</div>
+            <p class="muted" style="margin:0.25rem 0 0.5rem 0; font-size:0.85rem;">Coordinate directives in Soulbound-gated pool rooms and refine your proposal before going on-chain.</p>
+            <span style="font-size:0.82rem; font-weight:600; color:#1f5c43;">Open Pools &amp; Private Chat →</span>
+          </div>
+
+          <div class="guide-step-card" data-goto-tab="guard" role="button" tabindex="0" style="cursor:pointer; padding:0.85rem; border-radius:10px; background:rgba(31,92,67,0.06); border:1px solid rgba(31,92,67,0.16); transition:background 0.15s;">
+            <div class="card-label">2. Lock In Spending Rules</div>
+            <p class="muted" style="margin:0.25rem 0 0.5rem 0; font-size:0.85rem;">Set max single payouts, rolling budget caps, cooldowns, and an emergency pause switch to earn trust.</p>
+            <span style="font-size:0.82rem; font-weight:600; color:#1f5c43;">Configure Safety Rules →</span>
+          </div>
+
+          <div class="guide-step-card" data-goto-tab="payout" role="button" tabindex="0" style="cursor:pointer; padding:0.85rem; border-radius:10px; background:rgba(31,92,67,0.06); border:1px solid rgba(31,92,67,0.16); transition:background 0.15s;">
+            <div class="card-label">3. Propose &amp; Stage Action</div>
+            <p class="muted" style="margin:0.25rem 0 0.5rem 0; font-size:0.85rem;">Draft a treasury payout or governance directive—automatically validated against your safety rules.</p>
+            <span style="font-size:0.82rem; font-weight:600; color:#1f5c43;">Create Payout / Action →</span>
+          </div>
+
+          <div class="guide-step-card" data-goto-tab="queue" role="button" tabindex="0" style="cursor:pointer; padding:0.85rem; border-radius:10px; background:rgba(31,92,67,0.06); border:1px solid rgba(31,92,67,0.16); transition:background 0.15s;">
+            <div class="card-label">4. Co-Sign &amp; Stay Transparent</div>
+            <p class="muted" style="margin:0.25rem 0 0.5rem 0; font-size:0.85rem;">Collect member approvals in the Co-Sign Queue and keep an auditable accounting trail for every spend.</p>
+            <span style="font-size:0.82rem; font-weight:600; color:#1f5c43;">Open Co-Sign Queue →</span>
           </div>
         </div>
       </div>
@@ -1204,37 +1240,32 @@
     (function () {
       const guide = document.getElementById('onboardingGuide');
       const dismissBtn = document.getElementById('dismissGuideBtn');
-      const demoBtn = document.getElementById('loadDemoTreasuryBtn');
-      const rulesBtn = document.getElementById('guideStepRulesBtn');
-      const payoutBtn = document.getElementById('guideStepPayoutBtn');
 
       if (dismissBtn && guide) {
         dismissBtn.addEventListener('click', () => {
           guide.style.display = 'none';
         });
       }
-      if (demoBtn) {
-        demoBtn.addEventListener('click', () => {
-          const input = document.getElementById('daoAddrInput');
-          const saveBtn = document.getElementById('saveAddrBtn');
-          if (input && !input.value.trim()) {
-            input.value = 'atone1jv65s3grqf6v6jl3dp4t6c9t9rk99cd80yhvld';
-          }
-          if (saveBtn) saveBtn.click();
-        });
-      }
-      if (rulesBtn) {
-        rulesBtn.addEventListener('click', () => {
-          if (typeof openTab === 'function') openTab('guard');
-        });
-      }
-      if (payoutBtn) {
-        payoutBtn.addEventListener('click', () => {
-          if (typeof openTab === 'function') openTab('payout');
-        });
+
+      function jumpToTab(tabName) {
+        const navBtn = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
+        if (navBtn) {
+          navBtn.click();
+          const tabs = document.getElementById('navTabs');
+          if (tabs) tabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       }
 
-      // Only show the PHOTON gas banner when user is actually drafting or co-signing
+      document.querySelectorAll('.guide-step-card[data-goto-tab]').forEach((card) => {
+        card.addEventListener('click', () => jumpToTab(card.dataset.gotoTab));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            jumpToTab(card.dataset.gotoTab);
+          }
+        });
+      });
+
       function syncPhotonContext(tabName) {
         const banner = document.getElementById('photonInlineBanner');
         if (!banner) return;
