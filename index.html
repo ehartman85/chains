@@ -96,6 +96,36 @@
 
     <!-- TAB 1: OVERVIEW & TREASURY -->
     <section id="tab-overview" class="tab-panel active">
+      <div id="onboardingGuide" class="card" style="margin-bottom:1rem; border-left:4px solid #1f5c43;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+          <div>
+            <div class="card-label" style="margin-bottom:0.25rem;">Start Here · Concept to Reality</div>
+            <h2 style="margin:0 0 0.35rem 0;">A Shared Team Treasury With Automatic Safety Rules</h2>
+            <p class="muted" style="margin:0; max-width:68ch;">
+              Instead of trusting a single wallet with community funds, this workspace lets your team keep its treasury on its home chain while enforcing hard payout caps, verified member sign-off, and a co-sign queue before anything moves.
+            </p>
+          </div>
+          <button id="dismissGuideBtn" class="sage" style="font-size:0.8rem;">Hide Guide</button>
+        </div>
+
+        <div class="grid-3" style="margin-top:1rem;">
+          <div style="padding:0.75rem; border-radius:10px; background:rgba(31,92,67,0.06);">
+            <div class="card-label">Step 1 · Connect</div>
+            <p class="muted" style="margin:0.25rem 0 0.6rem 0; font-size:0.85rem;">Link your team's treasury address below, or load a sample treasury to see how it works.</p>
+            <button id="loadDemoTreasuryBtn" class="primary" style="font-size:0.8rem;">Try Sample Treasury</button>
+          </div>
+          <div style="padding:0.75rem; border-radius:10px; background:rgba(31,92,67,0.06);">
+            <div class="card-label">Step 2 · Safety Rules</div>
+            <p class="muted" style="margin:0.25rem 0 0.6rem 0; font-size:0.85rem;">Review your max single payout, rolling budget cap, and emergency pause switch.</p>
+            <button id="guideStepRulesBtn" class="sage" style="font-size:0.8rem;">View Safety Rules →</button>
+          </div>
+          <div style="padding:0.75rem; border-radius:10px; background:rgba(31,92,67,0.06);">
+            <div class="card-label">Step 3 · Safe Payout</div>
+            <p class="muted" style="margin:0.25rem 0 0.6rem 0; font-size:0.85rem;">Draft a test payout and watch the firewall check it before it enters the co-sign queue.</p>
+            <button id="guideStepPayoutBtn" class="sage" style="font-size:0.8rem;">Draft a Payout →</button>
+          </div>
+        </div>
+      </div>
       <div class="grid-3">
         <div class="card">
           <div class="card-label">Treasury Balance</div>
@@ -1167,6 +1197,55 @@
       $('chainSelect').value = initId;
       await selectChain(initId);
       startMarqueeTicker($('marqueeTrack'), state.registry);
+    })();
+  </script>
+
+  <script id="idox-onboarding-ux">
+    (function () {
+      const guide = document.getElementById('onboardingGuide');
+      const dismissBtn = document.getElementById('dismissGuideBtn');
+      const demoBtn = document.getElementById('loadDemoTreasuryBtn');
+      const rulesBtn = document.getElementById('guideStepRulesBtn');
+      const payoutBtn = document.getElementById('guideStepPayoutBtn');
+
+      if (dismissBtn && guide) {
+        dismissBtn.addEventListener('click', () => {
+          guide.style.display = 'none';
+        });
+      }
+      if (demoBtn) {
+        demoBtn.addEventListener('click', () => {
+          const input = document.getElementById('daoAddrInput');
+          const saveBtn = document.getElementById('saveAddrBtn');
+          if (input && !input.value.trim()) {
+            input.value = 'atone1jv65s3grqf6v6jl3dp4t6c9t9rk99cd80yhvld';
+          }
+          if (saveBtn) saveBtn.click();
+        });
+      }
+      if (rulesBtn) {
+        rulesBtn.addEventListener('click', () => {
+          if (typeof openTab === 'function') openTab('guard');
+        });
+      }
+      if (payoutBtn) {
+        payoutBtn.addEventListener('click', () => {
+          if (typeof openTab === 'function') openTab('payout');
+        });
+      }
+
+      // Only show the PHOTON gas banner when user is actually drafting or co-signing
+      function syncPhotonContext(tabName) {
+        const banner = document.getElementById('photonInlineBanner');
+        if (!banner) return;
+        const needsGas = tabName === 'payout' || tabName === 'queue';
+        if (!needsGas) banner.style.display = 'none';
+      }
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => syncPhotonContext(btn.dataset.tab));
+      });
+      setTimeout(() => syncPhotonContext('overview'), 300);
     })();
   </script>
 </body>
