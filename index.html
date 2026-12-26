@@ -705,6 +705,7 @@
     function loadAllDaos() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
     function saveAllDaos() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.daos)); }
     function activeDao() { return state.daos.find((d) => d.id === state.activeDaoId); }
+    window.__idoxGetQueueItem = (idx) => ({ chain: state.chain, dao: activeDao(), item: activeDao()?.queue?.[Number(idx)] });
     function activePool() { return activeDao()?.pools?.find((p) => p.id === state.activePoolId); }
 
     function formatUnits(base, decimals = 6) {
@@ -1283,6 +1284,190 @@
       });
       setTimeout(() => syncPhotonContext('overview'), 300);
     })();
+  </script>
+
+  <script type="module" id="idox-keplr-executor">
+    import { SigningStargateClient } from "https://esm.sh/@cosmjs/stargate@0.32.4";
+
+    const GNO_RPC = "https://rpc.gno.land:443";
+    const GNO_GUARD_ROUTE = "gno.land/r/g1stjpk272rj9nfsca8q7yzeesp7nfv0ysz08mne/dao_station:json/guard";
+
+    async function checkGnoGuardrail() {
+      const res = await fetch(GNO_RPC, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "abci_query",
+          params: { path: "vm/qrender", data: btoa(GNO_GUARD_ROUTE) },
+        }),
+      });
+      const json = await res.json();
+      const rawB64 = json?.result?.response?.ResponseBase?.Data;
+      if (!rawB64) throw new Error("Gno.land RPC returned empty guardrail state");
+      const guard = JSON.parse(atob(rawB64));
+      if (guard.paused) throw new Error("BLOCKED: Gno.land dao_station emergency pause is ACTIVE");
+      return guard;
+    }
+
+    async function ensureKeplrChain(chain) {
+      if (!window.keplr) throw new Error("Keplr wallet extension not detected");
+      const stake = chain.tokens?.staking || { denom: "uatone", symbol: "ATONE", decimals: 6 };
+      const fee = chain.tokens?.fee || { denom: "uphoton", symbol: "PHOTON", decimals: 6 };
+      const prefix = chain.bech32Prefix || "atone";
+      const rpc = (chain.rpc && chain.rpc[0]) || "https://atomone-rpc.publicnode.com:443";
+      const rest = (chain.rest && chain.rest[0]) || "https://atomone-rest.publicnode.com";
+
+      try {
+        await window.keplr.enable(chain.id);
+      } catch {
+        await window.keplr.experimentalSuggestChain({
+          chainId: chain.id,
+          chainName: chain.name || "AtomOne",
+          rpc,
+          rest,
+          bip44: { coinType: chain.coinType || 118 },
+          bech32Config: {
+            bech32PrefixAccAddr: prefix,
+            bech32PrefixAccPub: prefix + "pub",
+            bech32PrefixValAddr: prefix + "valoper",
+            bech32PrefixValPub: prefix + "valoperpub",
+            bech32PrefixConsAddr: prefix + "valcons",
+            bech32PrefixConsPub: prefix + "valconspub",
+          },
+          currencies: [
+            { coinDenom: stake.symbol, coinMinimalDenom: stake.denom, coinDecimals: stake.decimals },
+            { coinDenom: fee.symbol, coinMinimalDenom: fee.denom, coinDecimals: fee.decimals },
+          ],
+          feeCurrencies: [
+            {
+              coinDenom: fee.symbol,
+              coinMinimalDenom: fee.denom,
+              coinDecimals: fee.decimals,
+              gasPriceStep: { low: 0.01, average: 0.025, high: 0.04 },
+            },
+          ],
+          stakeCurrency: { coinDenom: stake.symbol, coinMinimalDenom: stake.denom, coinDecimals: stake.decimals },
+        });
+        await window.keplr.enable(chain.id);
+      }
+      return { rpc, feeDenom: fee.denom, mintFeeDenom: chain.tokens?.mintPhotonFeeDenom || stake.denom };
+    }
+
+    function extractMessages(envelope) {
+      const msgs =
+        envelope?.tx?.body?.messages ||
+        envelope?.body?.messages ||
+        envelope?.messages ||
+        envelope?.unsignedTx?.body?.messages ||
+        [];
+      return Array.isArray(msgs) ? msgs : [];
+    }
+
+    function toEncodeObject(msg, signerAddr) {
+      const typeUrl = msg["@type"] || msg.typeUrl || "";
+      if (typeUrl === "/cosmos.bank.v1beta1.MsgSend") {
+        return {
+          typeUrl,
+          value: {
+            fromAddress: msg.from_address || msg.fromAddress || signerAddr,
+            toAddress: msg.to_address || msg.toAddress,
+            amount: msg.amount || [],
+          },
+        };
+      }
+      if (typeUrl === "/cosmos.gov.v1beta1.MsgVote" || typeUrl === "/cosmos.gov.v1.MsgVote") {
+        return {
+          typeUrl: "/cosmos.gov.v1beta1.MsgVote",
+          value: {
+            proposalId: BigInt(msg.proposal_id || msg.proposalId || 0),
+            voter: msg.voter || signerAddr,
+            option: Number(msg.option || 1),
+          },
+        };
+      }
+      return { typeUrl, value: msg };
+    }
+
+    async function executeQueuedItem(idx, statusEl, btnEl) {
+      btnEl.disabled = true;
+      try {
+        const ctx = window.__idoxGetQueueItem?.(idx);
+        if (!ctx?.item?.envelope) throw new Error("Queued item envelope not found");
+        const { chain, item } = ctx;
+
+        statusEl.style.color = "#0369a1";
+        statusEl.textContent = "1/3 Checking Gno.land dao_station guardrail over RPC...";
+        const guard = await checkGnoGuardrail();
+
+        statusEl.textContent = `2/3 Gno.land guard OK (paused=false). Connecting Keplr to ${chain.id}...`;
+        const { rpc, feeDenom, mintFeeDenom } = await ensureKeplrChain(chain);
+        const offlineSigner = window.keplr.getOfflineSignerAuto
+          ? await window.keplr.getOfflineSignerAuto(chain.id)
+          : window.keplr.getOfflineSigner(chain.id);
+        const [account] = await offlineSigner.getAccounts();
+
+        const rawMsgs = extractMessages(item.envelope);
+        if (!rawMsgs.length) {
+          throw new Error("No broadcastable Cosmos messages found in envelope. Use Copy/Download JSON for custom multisig payloads.");
+        }
+        const encodeMsgs = rawMsgs.map((m) => toEncodeObject(m, account.address));
+        const isMintPhoton = encodeMsgs.some((m) => String(m.typeUrl).includes("MsgMintPhoton"));
+
+        statusEl.textContent = "3/3 Awaiting Keplr signature & broadcasting...";
+        const client = await SigningStargateClient.connectWithSigner(rpc, offlineSigner);
+        const fee = {
+          amount: [{ denom: isMintPhoton ? mintFeeDenom : feeDenom, amount: "5000" }],
+          gas: "250000",
+        };
+        const memo = item.reason || `IDOX DAO-Station (Gno guard verified @ block ${guard.window_start_block || "live"})`;
+        const result = await client.signAndBroadcast(account.address, encodeMsgs, fee, memo);
+
+        if (result.code !== 0) {
+          throw new Error(`Chain rejected TX (code ${result.code}): ${result.rawLog}`);
+        }
+        statusEl.style.color = "#1f5c43";
+        statusEl.innerHTML = `Executed ✓ TX Hash: <code style="font-size:0.78rem;">${result.transactionHash}</code>`;
+      } catch (err) {
+        statusEl.style.color = "#b91c1c";
+        statusEl.textContent = `Failed (fail-closed): ${err.message}`;
+      } finally {
+        btnEl.disabled = false;
+      }
+    }
+
+    function decorateQueueCards() {
+      const list = document.getElementById("queueList");
+      if (!list) return;
+      list.querySelectorAll("button[data-copy-q]").forEach((copyBtn) => {
+        const idx = copyBtn.dataset.copyQ;
+        const container = copyBtn.parentElement;
+        if (!container || container.querySelector(`button[data-keplr-q="${idx}"]`)) return;
+
+        const execBtn = document.createElement("button");
+        execBtn.className = "primary";
+        execBtn.dataset.keplrQ = idx;
+        execBtn.textContent = "Verify RPC & Execute via Keplr";
+        execBtn.style.fontSize = "0.8rem";
+
+        const status = document.createElement("div");
+        status.className = "muted";
+        status.style.width = "100%";
+        status.style.fontSize = "0.8rem";
+        status.style.marginTop = "0.35rem";
+
+        execBtn.addEventListener("click", () => executeQueuedItem(idx, status, execBtn));
+        container.prepend(execBtn);
+        container.appendChild(status);
+      });
+    }
+
+    const qList = document.getElementById("queueList");
+    if (qList) {
+      new MutationObserver(decorateQueueCards).observe(qList, { childList: true, subtree: true });
+      decorateQueueCards();
+    }
   </script>
 </body>
 </html>
